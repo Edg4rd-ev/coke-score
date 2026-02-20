@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  id          String       @id @default(cuid())
+  name        String
+  avatarUrl   String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  cokeEntries coke_entry[]
+  stats       user_stats?
+}
+
+model user_stats {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  totalCokeCount Int      @default(0)
+  monthlyCount   Int      @default(0)
+  currentMonth   String
+  lastUpdated    DateTime @updatedAt
+  user           user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([totalCokeCount])
+  @@index([monthlyCount])
+}
+
+model coke_entry {
+  id          String   @id @default(cuid())
+  userId      String
+  amount      Int      @default(1)
+  type        String?
+  evidenceUrl String?
+  month       String
+  createdAt   DateTime @default(now())
+  user        user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([month])
+}
